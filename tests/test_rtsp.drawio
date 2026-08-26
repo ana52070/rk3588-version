@@ -1,0 +1,76 @@
+<mxfile host="Electron">
+  <diagram name="第 1 页" id="XL2HjSnn7qR6m_WgoRs5">
+    <mxGraphModel dx="1963" dy="828" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="1qz5eHa8-suHX19iqPdf-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;arcSize=5;" value="" vertex="1">
+          <mxGeometry height="650" width="430" x="140" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="1qz5eHa8-suHX19iqPdf-19" edge="1" parent="1" source="1qz5eHa8-suHX19iqPdf-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="1qz5eHa8-suHX19iqPdf-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="1qz5eHa8-suHX19iqPdf-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="定义ffmepg对象&lt;div&gt;FfmpegRtspSource source;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="200" x="250" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="1qz5eHa8-suHX19iqPdf-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="source.open(rtsp_url)" vertex="1">
+          <mxGeometry height="60" width="200" x="250" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="1qz5eHa8-suHX19iqPdf-6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=5;" value="" vertex="1">
+          <mxGeometry height="580" width="380" x="-350" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="1qz5eHa8-suHX19iqPdf-14" edge="1" parent="1" source="1qz5eHa8-suHX19iqPdf-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="1qz5eHa8-suHX19iqPdf-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="1qz5eHa8-suHX19iqPdf-7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="&lt;div&gt;防止未关闭&lt;/div&gt;close()；" vertex="1">
+          <mxGeometry height="60" width="120" x="-220" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="1qz5eHa8-suHX19iqPdf-15" edge="1" parent="1" source="1qz5eHa8-suHX19iqPdf-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="1qz5eHa8-suHX19iqPdf-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="1qz5eHa8-suHX19iqPdf-8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="&lt;div&gt;初始化 FFmpeg 网络模块&lt;/div&gt;avformat_network_init();" vertex="1">
+          <mxGeometry height="60" width="150" x="-235" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="1qz5eHa8-suHX19iqPdf-16" edge="1" parent="1" source="1qz5eHa8-suHX19iqPdf-9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="1qz5eHa8-suHX19iqPdf-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="1qz5eHa8-suHX19iqPdf-9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="&lt;div&gt;配置RTSP参数&lt;/div&gt;av_dict_set(&amp;amp;options, &quot;rtsp_transport&quot;, &quot;tcp&quot;, 0);" vertex="1">
+          <mxGeometry height="60" width="275" x="-297.5" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="1qz5eHa8-suHX19iqPdf-17" edge="1" parent="1" source="1qz5eHa8-suHX19iqPdf-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="1qz5eHa8-suHX19iqPdf-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="1qz5eHa8-suHX19iqPdf-10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="获取媒体信息&lt;div&gt;avformat_find_stream_info(impl_-&amp;gt;format_ctx, nullptr);&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="275" x="-297.5" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="1qz5eHa8-suHX19iqPdf-18" edge="1" parent="1" source="1qz5eHa8-suHX19iqPdf-11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="1qz5eHa8-suHX19iqPdf-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="1qz5eHa8-suHX19iqPdf-11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="AVCodecID-&amp;gt;VideoCodec" vertex="1">
+          <mxGeometry height="60" width="275" x="-297.5" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="1qz5eHa8-suHX19iqPdf-12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="av_packet_alloc()" vertex="1">
+          <mxGeometry height="60" width="275" x="-297.5" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="1qz5eHa8-suHX19iqPdf-13" edge="1" parent="1" source="1qz5eHa8-suHX19iqPdf-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1.019;entryY=0.311;entryDx=0;entryDy=0;entryPerimeter=0;dashed=1;" target="1qz5eHa8-suHX19iqPdf-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="1qz5eHa8-suHX19iqPdf-20" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;读取RTSP包&lt;/div&gt;source.read(packet);&lt;div&gt;stdout输出信息&lt;/div&gt;" vertex="1">
+          <mxGeometry height="200" width="275" x="212.5" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="1qz5eHa8-suHX19iqPdf-21" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="for (int i = 0; i &amp;lt; 100; ++i)" vertex="1">
+          <mxGeometry height="30" width="160" x="220" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="1qz5eHa8-suHX19iqPdf-22" edge="1" parent="1" source="1qz5eHa8-suHX19iqPdf-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.813;entryY=0.022;entryDx=0;entryDy=0;entryPerimeter=0;" target="1qz5eHa8-suHX19iqPdf-21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="1qz5eHa8-suHX19iqPdf-23" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="source.close();" vertex="1">
+          <mxGeometry height="60" width="200" x="250" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="1qz5eHa8-suHX19iqPdf-24" edge="1" parent="1" source="1qz5eHa8-suHX19iqPdf-20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0.122;entryDx=0;entryDy=0;entryPerimeter=0;" target="1qz5eHa8-suHX19iqPdf-23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

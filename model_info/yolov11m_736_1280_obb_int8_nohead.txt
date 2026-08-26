@@ -1,0 +1,175 @@
+[RKNN] model size: 24457534 bytes
+[RKNN] model loaded successfully
+
+========================================
+ RKNN MODEL INFO
+========================================
+RKNN API:    2.3.0 (c949ad889d@2024-11-07T11:35:33)
+NPU Driver:  0.9.8
+Inputs:      1
+Outputs:     6
+
+--------------- INPUTS -----------------
+Input [0] images
+    shape: [1, 736, 1280, 3]
+    layout: NHWC
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 2826240
+    size: 2826240 bytes
+    w_stride: 1280
+    size_with_stride: 2826240 bytes
+    zero_point: -128
+    scale: 0.00392157
+
+--------------- OUTPUTS ----------------
+Output [0] /model.23/Concat_1_output_0
+    shape: [1, 67, 92, 160]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 986240
+    size: 986240 bytes
+    w_stride: 0
+    size_with_stride: 1177600 bytes
+    zero_point: 72
+    scale: 0.22873
+Output [1] /model.23/cv4.0/cv4.0.2/Conv_output_0
+    shape: [1, 1, 92, 160]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 14720
+    size: 14720 bytes
+    w_stride: 0
+    size_with_stride: 235520 bytes
+    zero_point: 11
+    scale: 0.0106247
+Output [2] /model.23/Concat_2_output_0
+    shape: [1, 67, 46, 80]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 246560
+    size: 246560 bytes
+    w_stride: 0
+    size_with_stride: 294400 bytes
+    zero_point: 98
+    scale: 0.922617
+Output [3] /model.23/cv4.1/cv4.1.2/Conv_output_0
+    shape: [1, 1, 46, 80]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 3680
+    size: 3680 bytes
+    w_stride: 0
+    size_with_stride: 58880 bytes
+    zero_point: 5
+    scale: 0.0109105
+Output [4] /model.23/Concat_3_output_0
+    shape: [1, 67, 23, 40]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 61640
+    size: 61640 bytes
+    w_stride: 0
+    size_with_stride: 88320 bytes
+    zero_point: 86
+    scale: 0.23791
+Output [5] /model.23/cv4.2/cv4.2.2/Conv_output_0
+    shape: [1, 1, 23, 40]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 920
+    size: 920 bytes
+    w_stride: 0
+    size_with_stride: 17664 bytes
+    zero_point: 6
+    scale: 0.00862845
+========================================
+[DEBUG] before inputs
+Input [0] images
+    shape: [1, 736, 1280, 3]
+    layout: NHWC
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 2826240
+    size: 2826240 bytes
+    w_stride: 1280
+    size_with_stride: 2826240 bytes
+    zero_point: -128
+    scale: 0.00392157
+[DEBUG] after inputs
+
+--------------- OUTPUTS ----------------
+[DEBUG] output vector size=6
+Output [0] /model.23/Concat_1_output_0
+    shape: [1, 67, 92, 160]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 986240
+    size: 986240 bytes
+    w_stride: 0
+    size_with_stride: 1177600 bytes
+    zero_point: 72
+    scale: 0.22873
+Output [1] /model.23/cv4.0/cv4.0.2/Conv_output_0
+    shape: [1, 1, 92, 160]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 14720
+    size: 14720 bytes
+    w_stride: 0
+    size_with_stride: 235520 bytes
+    zero_point: 11
+    scale: 0.0106247
+Output [2] /model.23/Concat_2_output_0
+    shape: [1, 67, 46, 80]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 246560
+    size: 246560 bytes
+    w_stride: 0
+    size_with_stride: 294400 bytes
+    zero_point: 98
+    scale: 0.922617
+Output [3] /model.23/cv4.1/cv4.1.2/Conv_output_0
+    shape: [1, 1, 46, 80]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 3680
+    size: 3680 bytes
+    w_stride: 0
+    size_with_stride: 58880 bytes
+    zero_point: 5
+    scale: 0.0109105
+Output [4] /model.23/Concat_3_output_0
+    shape: [1, 67, 23, 40]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 61640
+    size: 61640 bytes
+    w_stride: 0
+    size_with_stride: 88320 bytes
+    zero_point: 86
+    scale: 0.23791
+Output [5] /model.23/cv4.2/cv4.2.2/Conv_output_0
+    shape: [1, 1, 23, 40]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 920
+    size: 920 bytes
+    w_stride: 0
+    size_with_stride: 17664 bytes
+    zero_point: 6
+    scale: 0.00862845
+[DEBUG] after outputs

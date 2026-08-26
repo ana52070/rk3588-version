@@ -1,0 +1,65 @@
+[RKNN] model size: 50239361 bytes
+[RKNN] model loaded successfully
+
+========================================
+ RKNN MODEL INFO
+========================================
+RKNN API:    2.3.0 (c949ad889d@2024-11-07T11:35:33)
+NPU Driver:  0.9.8
+Inputs:      1
+Outputs:     1
+
+--------------- INPUTS -----------------
+Input [0] images
+    shape: [1, 1280, 1280, 3]
+    layout: NHWC
+    type: FP16
+    quant: AffineAsymmetric
+    elements: 4915200
+    size: 9830400 bytes
+    w_stride: 1280
+    size_with_stride: 9830400 bytes
+    zero_point: 0
+    scale: 1
+
+--------------- OUTPUTS ----------------
+Output [0] output0
+    shape: [1, 8, 33600]
+    layout: Unknown
+    type: FP16
+    quant: AffineAsymmetric
+    elements: 268800
+    size: 537600 bytes
+    w_stride: 0
+    size_with_stride: 537600 bytes
+    zero_point: 0
+    scale: 1
+========================================
+[DEBUG] before inputs
+Input [0] images
+    shape: [1, 1280, 1280, 3]
+    layout: NHWC
+    type: FP16
+    quant: AffineAsymmetric
+    elements: 4915200
+    size: 9830400 bytes
+    w_stride: 1280
+    size_with_stride: 9830400 bytes
+    zero_point: 0
+    scale: 1
+[DEBUG] after inputs
+
+--------------- OUTPUTS ----------------
+[DEBUG] output vector size=1
+Output [0] output0
+    shape: [1, 8, 33600]
+    layout: Unknown
+    type: FP16
+    quant: AffineAsymmetric
+    elements: 268800
+    size: 537600 bytes
+    w_stride: 0
+    size_with_stride: 537600 bytes
+    zero_point: 0
+    scale: 1
+[DEBUG] after outputs

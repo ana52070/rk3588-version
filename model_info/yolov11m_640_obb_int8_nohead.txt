@@ -1,0 +1,175 @@
+[RKNN] model size: 8545628 bytes
+[RKNN] model loaded successfully
+
+========================================
+ RKNN MODEL INFO
+========================================
+RKNN API:    2.3.0 (c949ad889d@2024-11-07T11:35:33)
+NPU Driver:  0.9.8
+Inputs:      1
+Outputs:     6
+
+--------------- INPUTS -----------------
+Input [0] images
+    shape: [1, 640, 640, 3]
+    layout: NHWC
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 1228800
+    size: 1228800 bytes
+    w_stride: 640
+    size_with_stride: 1228800 bytes
+    zero_point: -128
+    scale: 0.00392157
+
+--------------- OUTPUTS ----------------
+Output [0] onnx::Concat_560
+    shape: [1, 64, 80, 80]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 409600
+    size: 409600 bytes
+    w_stride: 0
+    size_with_stride: 409600 bytes
+    zero_point: -48
+    scale: 0.0516627
+Output [1] onnx::Concat_573
+    shape: [1, 2, 80, 80]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 12800
+    size: 12800 bytes
+    w_stride: 0
+    size_with_stride: 102400 bytes
+    zero_point: 127
+    scale: 0.155493
+Output [2] onnx::Reshape_503
+    shape: [1, 1, 80, 80]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 6400
+    size: 6400 bytes
+    w_stride: 0
+    size_with_stride: 102400 bytes
+    zero_point: 17
+    scale: 0.00974495
+Output [3] onnx::Concat_581
+    shape: [1, 64, 40, 40]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 102400
+    size: 102400 bytes
+    w_stride: 0
+    size_with_stride: 122880 bytes
+    zero_point: -38
+    scale: 0.0694904
+Output [4] onnx::Concat_594
+    shape: [1, 2, 40, 40]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 3200
+    size: 3200 bytes
+    w_stride: 0
+    size_with_stride: 30720 bytes
+    zero_point: 126
+    scale: 0.262058
+Output [5] onnx::Reshape_520
+    shape: [1, 1, 40, 40]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 1600
+    size: 1600 bytes
+    w_stride: 0
+    size_with_stride: 30720 bytes
+    zero_point: 39
+    scale: 0.00938124
+========================================
+[DEBUG] before inputs
+Input [0] images
+    shape: [1, 640, 640, 3]
+    layout: NHWC
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 1228800
+    size: 1228800 bytes
+    w_stride: 640
+    size_with_stride: 1228800 bytes
+    zero_point: -128
+    scale: 0.00392157
+[DEBUG] after inputs
+
+--------------- OUTPUTS ----------------
+[DEBUG] output vector size=6
+Output [0] onnx::Concat_560
+    shape: [1, 64, 80, 80]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 409600
+    size: 409600 bytes
+    w_stride: 0
+    size_with_stride: 409600 bytes
+    zero_point: -48
+    scale: 0.0516627
+Output [1] onnx::Concat_573
+    shape: [1, 2, 80, 80]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 12800
+    size: 12800 bytes
+    w_stride: 0
+    size_with_stride: 102400 bytes
+    zero_point: 127
+    scale: 0.155493
+Output [2] onnx::Reshape_503
+    shape: [1, 1, 80, 80]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 6400
+    size: 6400 bytes
+    w_stride: 0
+    size_with_stride: 102400 bytes
+    zero_point: 17
+    scale: 0.00974495
+Output [3] onnx::Concat_581
+    shape: [1, 64, 40, 40]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 102400
+    size: 102400 bytes
+    w_stride: 0
+    size_with_stride: 122880 bytes
+    zero_point: -38
+    scale: 0.0694904
+Output [4] onnx::Concat_594
+    shape: [1, 2, 40, 40]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 3200
+    size: 3200 bytes
+    w_stride: 0
+    size_with_stride: 30720 bytes
+    zero_point: 126
+    scale: 0.262058
+Output [5] onnx::Reshape_520
+    shape: [1, 1, 40, 40]
+    layout: NCHW
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 1600
+    size: 1600 bytes
+    w_stride: 0
+    size_with_stride: 30720 bytes
+    zero_point: 39
+    scale: 0.00938124
+[DEBUG] after outputs
