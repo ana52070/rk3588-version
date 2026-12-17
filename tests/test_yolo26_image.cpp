@@ -103,6 +103,16 @@ std::vector<std::string> loadNames(const std::string& path)
     while (std::getline(file, line)) {
         if (!line.empty() && line.back() == '\r')
             line.pop_back();
+
+        /* 有些编辑器会写 UTF-8 BOM，OpenCV 的 putText 画不出来，去掉 */
+        if (names.empty() &&
+            line.size() >= 3 &&
+            static_cast<unsigned char>(line[0]) == 0xEF &&
+            static_cast<unsigned char>(line[1]) == 0xBB &&
+            static_cast<unsigned char>(line[2]) == 0xBF) {
+            line.erase(0, 3);
+        }
+
         names.push_back(line);
     }
 
