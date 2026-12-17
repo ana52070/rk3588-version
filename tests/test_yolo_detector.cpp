@@ -132,16 +132,29 @@ static bool processFrame(
 
 int main(int argc, char* argv[])
 {
-    if (argc < 4 || argc > 5) {
+    if (argc < 4 || argc > 6) {
         std::cerr
             << "Usage:\n"
             << "./test_yolo_detector "
-            << "<model.rknn> <video.mp4> <hbb|obb> [threshold]\n";
+            << "<model.rknn> <video.mp4> <hbb|obb>"
+            << " [threshold] [v11|v26]\n";
         return 1;
     }
 
     const float threshold =
-        argc == 5 ? std::stof(argv[4]) : 0.25f;
+        argc >= 5 ? std::stof(argv[4]) : 0.25f;
+
+    const std::string version_name =
+        argc >= 6 ? argv[5] : "v11";
+
+    YoloVersion version = YoloVersion::YOLOv11;
+
+    if (version_name == "v26")
+        version = YoloVersion::YOLOv26;
+    else if (version_name != "v11") {
+        std::cerr << "[TEST] version must be v11 or v26\n";
+        return 1;
+    }
 
     const std::string task_name = argv[3];
     YoloTask task;
@@ -161,7 +174,7 @@ int main(int argc, char* argv[])
 
     YoloModelConfig config;
     config.model_path = argv[1];
-    config.version = YoloVersion::YOLOv11;
+    config.version = version;
     config.task = task;
     config.output_type = YoloOutputType::NoHead;
     config.schema = YoloOutputSchema::Auto;
@@ -169,6 +182,10 @@ int main(int argc, char* argv[])
     config.confidence_threshold = threshold;
     config.nms_threshold =
         task == YoloTask::OBB ? 0.10f : 0.45f;
+
+    /* YOLO26 单类检测模型，类别数交给 Inspector 按输出 shape 判断。 */
+    if (version == YoloVersion::YOLOv26)
+        config.class_count = 0;
 
     YoloDetector detector;
 

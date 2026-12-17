@@ -13,7 +13,9 @@ enum class YoloVersion
     Unknown,
     YOLOv5,
     YOLOv8,
-    YOLOv11
+    YOLOv11,
+    // YOLO26: one2one 检测头, 端到端输出, 无需 NMS
+    YOLOv26
 };
 
 // 检测任务类型。
@@ -99,7 +101,15 @@ enum class YoloOutputSchema
     SplitDflClassAngle,
 
     // 每尺度：(box DFL + class) + angle。
-    PackedDflClassAngle
+    PackedDflClassAngle,
+
+    // YOLO26 one2one：截断后的双分支
+    //   scores (1, nc, N)  +  boxes (1, 4, N)
+    // 没有 DFL、没有 objectness，且不需要 NMS。
+    OneToOneScoreBox,
+
+    // YOLO26 端到端输出：(1, 300, 6)，每行 (x1, y1, x2, y2, score, cls)。
+    End2EndDetections
 };
 
 struct YoloScaleInfo
@@ -133,6 +143,13 @@ struct YoloModelDescriptor
     int candidate_count = 0;
 
     std::vector<YoloScaleInfo> scales;
+
+    /*
+     * 该模型是否还需要 NMS。
+     * YOLOv5/v8/v11 是 one-to-many 头，必须 NMS；
+     * YOLO26 是 one2one 头（模型内 TopK 一对一分配），**不需要 NMS**。
+     */
+    bool nms_required = true;
 };
 
 /*
@@ -208,6 +225,12 @@ struct YoloModelConfig
 
 
     RknnCore core = RknnCore::Auto;
+
+    /*
+     * YOLO26 one2one 头部最多保留多少个候选（TopK 上限）。
+     * 对应 ONNX 里 TopK 的 K，官方 300。
+     */
+    int max_candidates = 300;
 };
 
 

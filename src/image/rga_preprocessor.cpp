@@ -394,23 +394,88 @@ bool RgaPreprocessor::letterboxToRgb(
     IM_STATUS status;
 
     if (pad_x > 0 || pad_y > 0) {
+        /*
+         * 某些板子的 RGA 驱动（v1.3.7 / librga 2.1.0）不支持 COLORFILL
+         * 这类 job，会报 "no core match" / Invalid argument。
+         * 探测一次就知道，之后不必每次都试（否则每帧刷一堆驱动日志）。
+         */
+        static bool imfill_supported = true;
+
         im_rect fill_rect = {
             0, 0,
             model_width,
             model_height
         };
 
-        status = imfill(
-            dst_buffer,
-            fill_rect,
-            0x00727272);
+        status = imfill_supported
+            ? imfill(dst_buffer, fill_rect, 0x00727272)
+            : IM_STATUS_FAILED;
 
         if (status != IM_STATUS_SUCCESS) {
-            std::cerr << "[RGA] imfill failed: "
-                      << imStrError(status) << '\n';
-            releasebuffer_handle(dst_handle);
-            releasebuffer_handle(src_handle);
-            return false;
+            if (imfill_supported) {
+                imfill_supported = false;
+
+                std::cerr
+                    << "[RGA] imfill unsupported on this board ("
+                    << imStrError(status)
+                    << ") -> CPU padding fallback\n";
+            }
+
+            /*
+             * 目标 buffer 本来就在 CPU 内存里，
+             * 只有 pad 那几行需要 memset，代价很小。
+             */
+            const size_t row_bytes =
+                static_cast<size_t>(model_width) * 3;
+
+            uint8_t* base = dst.data.data();
+
+            /* 上补边 */
+            for (int y = 0; y < pad_y; ++y) {
+                std::memset(
+                    base + static_cast<size_t>(y) * row_bytes,
+                    0x72,
+                    row_bytes);
+            }
+
+            /* 下补边 */
+            for (int y = pad_y + resized_height;
+                 y < model_height;
+                 ++y) {
+                std::memset(
+                    base + static_cast<size_t>(y) * row_bytes,
+                    0x72,
+                    row_bytes);
+            }
+
+            /* 中间区域左右补边 */
+            for (int y = pad_y;
+                 y < pad_y + resized_height;
+                 ++y) {
+                uint8_t* row =
+                    base + static_cast<size_t>(y) * row_bytes;
+
+                if (pad_x > 0) {
+                    std::memset(
+                        row,
+                        0x72,
+                        static_cast<size_t>(pad_x) * 3);
+                }
+
+                const int right_pad =
+                    model_width - pad_x - resized_width;
+
+                if (right_pad > 0) {
+                    std::memset(
+                        row +
+                            static_cast<size_t>(
+                                pad_x + resized_width) * 3,
+                        0x72,
+                        static_cast<size_t>(right_pad) * 3);
+                }
+            }
+
+            status = IM_STATUS_SUCCESS;
         }
     }
 

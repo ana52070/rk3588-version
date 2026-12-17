@@ -251,6 +251,20 @@ std::vector<YoloCandidate> nms(
             return a.score > b.score;
         });
 
+    /*
+     * YOLO26 这类 one2one 头的模型不需要 NMS：
+     * 模型自己已经做了 TopK 一对一选择，分数已经排好，
+     * 再按 IoU 抑制会把相邻集装箱等真实目标误删。
+     * 这里只做「分数过滤 + 截断到 max_detections」。
+     */
+    if (!config.apply_nms) {
+        if (static_cast<int>(filtered.size()) > config.max_detections)
+            filtered.resize(
+                static_cast<size_t>(config.max_detections));
+
+        return filtered;
+    }
+
     std::vector<YoloCandidate> kept;
 
     for (const auto& candidate : filtered) {

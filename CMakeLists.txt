@@ -153,6 +153,7 @@ add_library(rkvision
     src/inference/rknn_runtime.cpp
     src/inference/yolo/yolo_model_inspector.cpp
     src/inference/yolo/yolov11_adapter.cpp
+    src/inference/yolo/yolov26_adapter.cpp
     src/media/ffmpeg_file_source.cpp
     src/inference/yolo/yolo_postprocessor.cpp
     src/inference/yolo/yolo_detector.cpp
@@ -428,4 +429,19 @@ add_executable(test_system_capacity
 target_link_libraries(test_system_capacity
     PRIVATE
         rkvision
+)
+
+
+# ============================================================
+# YOLO26 单图验证（板端）
+# ============================================================
+
+add_executable(test_yolo26_image
+    tests/test_yolo26_image.cpp
+)
+
+target_link_libraries(test_yolo26_image
+    PRIVATE
+        rkvision
+        rkvision_visualization
 )

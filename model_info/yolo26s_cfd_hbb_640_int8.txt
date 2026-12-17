@@ -1,0 +1,51 @@
+[RKNN] model size: 12028839 bytes
+[RKNN] input raw: size=1228800 size_with_stride=1228800 w_stride=640 type=2 fmt=1
+[RKNN] output raw[0] size=8400 size_with_stride=8400 w_stride=0 type=2 fmt=3
+[RKNN] output raw[1] size=33600 size_with_stride=33600 w_stride=0 type=2 fmt=3
+[RKNN] model loaded successfully
+
+========================================
+ RKNN MODEL INFO
+========================================
+RKNN API:    2.3.2 (429f97ae6b@2025-04-09T09:09:27)
+NPU Driver:  0.9.8
+Inputs:      1
+Outputs:     2
+
+--------------- INPUTS -----------------
+Input [0] images
+    shape: [1, 640, 640, 3]
+    layout: NHWC
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 1228800
+    size: 1228800 bytes
+    w_stride: 640
+    size_with_stride: 1228800 bytes
+    zero_point: -128
+    scale: 0.00392157
+
+--------------- OUTPUTS ----------------
+Output [0] /model.23/Sigmoid_output_0
+    shape: [1, 1, 8400]
+    layout: Unknown
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 8400
+    size: 8400 bytes
+    w_stride: 0
+    size_with_stride: 8400 bytes
+    zero_point: -128
+    scale: 0.00378819
+Output [1] /model.23/Mul_2_output_0
+    shape: [1, 4, 8400]
+    layout: Unknown
+    type: INT8
+    quant: AffineAsymmetric
+    elements: 33600
+    size: 33600 bytes
+    w_stride: 0
+    size_with_stride: 33600 bytes
+    zero_point: -95
+    scale: 3.35529
+========================================

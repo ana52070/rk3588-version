@@ -58,6 +58,7 @@
 │  ⑤ 输出解码 (Model Adapter)  === 策略接口, 可插拔 ===                          │
 │     IYoloOutputDecoder (接口)                                                 │
 │       ├── YoloV11Adapter   (YOLOv11: DFL + cls + angle / split 输出)          │
+│       ├── YoloV26Adapter   (YOLO26: one2one, scores+boxes, 无需 NMS)          │
 │       └── (新增 YOLOv5/v8 等 → 实现同一个接口即可)                              │
 └──────────────────────────────┬──────────────────────────────────────────────┘
                                │  YoloCandidate  (候选框, 模型坐标系)
@@ -167,7 +168,7 @@ class YoloDetector {
 ## ✨ 核心特性
 
 - **端侧 NPU 推理**：基于 RKNN Runtime，支持 RK3588 多核（Core0 / Core1 / Core2 / 多核绑核）调度。
-- **YOLO 模型适配**：支持 **YOLOv5 / YOLOv8 / YOLOv11**，兼容 `with-head` 与 `no-head（无检测头）` 两种输出；支持 **HBB（水平框）** 与 **OBB（旋转框）** 两种任务。
+- **YOLO 模型适配**：支持 **YOLOv5 / YOLOv8 / YOLOv11 / YOLO26**，兼容 `with-head` 与 `no-head（无检测头）` 两种输出；支持 **HBB（水平框）** 与 **OBB（旋转框）** 两种任务。YOLO26 是 one2one 端到端检测头，**不需要 NMS**，走 `YoloV26Adapter`（截断双分支 `scores (1,nc,N)` + `boxes (1,4,N)`），详见 [docs/yolo26_board_adapter.md](docs/yolo26_board_adapter.md)。
 - **多精度**：FP32 / FP16 / INT8 / UINT8 量化模型，附带 `model_info` 可用于查看模型结构。
 - **实时 pipeline**：单路与多路 `realtime_vision_pipeline`，支持最新帧机制（`latest_frame.h`）、零拷贝输入、drop/丢帧统计。
 - **丰富的测试与基准**：几十个可执行测试（RTSP / MPP / RGA / YOLO / zero-copy / 多路 pipeline），以及 Python 性能基准脚本（`tools/benchmark_*.py`）。
@@ -245,6 +246,20 @@ make -j"$(nproc)"
 ./test_rknn_info --model models/xxx.rknn
 ```
 
+### YOLO26（one2one 端到端，无 NMS）
+
+```bash
+# 单图验证：打印检测框 + 耗时，并把画好框的结果存成图片
+./test_yolo26_image models/yolo26_int8.rknn models/yolo26_val_sample.png \
+    0.25 out.png models/yolo26_cfd_hbb_640_names.txt 20 core012
+
+# 视频（MPP 硬解 + RGA + NPU），最后一个是版本参数 v26
+./test_yolo_detector models/yolo26_int8.rknn image/oip_720p.h264 hbb 0.25 v26
+```
+
+> YOLO26 的 `.rknn` 必须由**截断后的** ONNX 转出来（`tools/convert_yolo26_rknn.py`），
+> 直接转原始 end2end ONNX 会得到错误框坐标。详见 [docs/yolo26_board_adapter.md](docs/yolo26_board_adapter.md)。
+
 > 具体参数请以各测试的 `main` 实现为准。
 
 ---
@@ -254,13 +269,16 @@ make -j"$(nproc)"
 - `tools/benchmark_mpp.py` — MPP 解码性能基准
 - `tools/benchmark_system.py` — 系统性能基准
 - `tools/mediamtx.yml` — MediaMTX（RTSP 推流服务）配置
+- `tools/convert_yolo26_rknn.py` — YOLO26 ONNX → RKNN 转换（截断双分支，支持 fp/i8）
+- `tools/make_yolo26_calib.py` — 生成 YOLO26 INT8 量化用的标定集列表
 
 ---
 
 ## 📄 版本与适配
 
-- 当前模型适配：YOLOv5m-OBB、YOLOv11（HBB / OBB，with-head / no-head）
-- 参考 `docs/yolov5m_obb_board_adapter.md` 了解如何将新训练的 YOLOv5m-CSL-OBB 模型适配到板端。
+- 当前模型适配：YOLOv5m-OBB、YOLOv11（HBB / OBB，with-head / no-head）、YOLO26（HBB，one2one 端到端）
+- 参考 `docs/yolov5m_obb_board_adapter.md` 了解如何将新训练的 YOLOv5m-CSL-OBB 模型适配到板端
+- 参考 `docs/yolo26_board_adapter.md` 了解 YOLO26 的转换（必须截断输出）与板端解码细节
 
 ---
 

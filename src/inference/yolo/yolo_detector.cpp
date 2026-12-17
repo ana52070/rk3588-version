@@ -7,6 +7,7 @@
 
 #include "rkvision/inference/yolo/yolo_model_inspector.h"
 #include "rkvision/inference/yolo/yolov11_adapter.h"
+#include "rkvision/inference/yolo/yolov26_adapter.h"
 
 namespace rkvision {
 
@@ -56,6 +57,10 @@ bool YoloDetector::load(const YoloModelConfig& config)
         decoder_ = std::make_unique<YoloV11Adapter>();
         break;
 
+    case YoloVersion::YOLOv26:
+        decoder_ = std::make_unique<YoloV26Adapter>();
+        break;
+
     default:
         std::cerr
             << "[YOLO] unsupported YOLO version\n";
@@ -70,6 +75,8 @@ bool YoloDetector::load(const YoloModelConfig& config)
         << " input=" << descriptor_.input_width
         << "x" << descriptor_.input_height
         << " classes=" << descriptor_.class_count
+        << " schema=" << static_cast<int>(descriptor_.schema)
+        << " nms=" << (descriptor_.nms_required ? "on" : "off")
         << '\n';
 
 
@@ -180,6 +187,8 @@ bool YoloDetector::processOutputs(
     post_cfg.nms_threshold =
         config_.nms_threshold;
     post_cfg.max_detections = 300;
+    /* YOLO26 one2one 头不需要 NMS，Inspector 会把它标成 false。 */
+    post_cfg.apply_nms = descriptor_.nms_required;
 
     result.task = descriptor_.task;
 

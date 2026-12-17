@@ -90,6 +90,32 @@ bool inspectDecoded(
     if (out.dims.size() != 3 || out.dims[0] != 1)
         return false;
 
+    /*
+     * YOLO26 端到端输出：(1, 300, 6)，每行 (x1, y1, x2, y2, score, class)。
+     * 必须先认出来，否则会被当成 channels=6 的 v11 输出去解。
+     */
+    if (config.version == YoloVersion::YOLOv26) {
+        const bool last_is_six =
+            out.dims[2] == 6 && out.dims[1] != 6;
+
+        const bool mid_is_six =
+            out.dims[1] == 6 && out.dims[2] != 6;
+
+        if (last_is_six || mid_is_six) {
+            d.schema = YoloOutputSchema::End2EndDetections;
+            d.output_type = YoloOutputType::WithHead;
+            d.class_count =
+                config.class_count > 0 ? config.class_count : 1;
+            d.candidate_count = static_cast<int>(
+                last_is_six ? out.dims[1] : out.dims[2]);
+            d.nms_required = false;
+
+            return true;
+        }
+
+        return false;
+    }
+
     int channels = 0;
     int candidates = 0;
 
@@ -328,6 +354,163 @@ bool inspectObbPacked(
     return true;
 }
 
+/*
+ * YOLO26 one2one 的截断双分支（见 yolov26_adapter.h 的说明）：
+ *   scores: (1, nc, N)   模型内已做完 sigmoid
+ *   boxes : (1, 4,  N)   x1, y1, x2, y2（模型输入坐标系，像素）
+ * 恰好 2 个输出，N 相同（640x640 时 N = 8400）。
+ *
+ * 单类模型时 scores 是 (1, 1, 8400)，也照样能认出来。
+ */
+bool inspectYolo26OneToOne(
+    const YoloModelConfig& config,
+    const RknnModelInfo& model,
+    YoloModelDescriptor& d,
+    std::string& error)
+{
+    if (model.outputs.size() != 2)
+        return false;
+
+    const auto& t0 = model.outputs[0];
+    const auto& t1 = model.outputs[1];
+
+    if (t0.dims.size() != 3 || t1.dims.size() != 3 ||
+        t0.dims[0] != 1 || t1.dims[0] != 1)
+        return false;
+
+    /*
+     * 通道维可能在 dims[1]（NCHW 风格）也可能在 dims[2]（NHWC 风格），
+     * 这里把两个输出各自的两种解释都试一遍，找出
+     *   anchor 数一致 + 一个通道数是 4 + 另一个通道数合法
+     * 的那组解释。
+     */
+    struct Candidate
+    {
+        int box_output = -1;
+        int class_output = -1;
+        int class_count = 0;
+    };
+
+    Candidate best;
+    bool found = false;
+
+    const std::vector<uint32_t>* outs[2] = { &t0.dims, &t1.dims };
+
+    for (int axis0 = 1; axis0 <= 2 && !found; ++axis0) {
+        for (int axis1 = 1; axis1 <= 2 && !found; ++axis1) {
+            const int c0 = static_cast<int>((*outs[0])[axis0]);
+            const int n0 = static_cast<int>(
+                (*outs[0])[axis0 == 1 ? 2 : 1]);
+            const int c1 = static_cast<int>((*outs[1])[axis1]);
+            const int n1 = static_cast<int>(
+                (*outs[1])[axis1 == 1 ? 2 : 1]);
+
+            if (n0 != n1 || n0 <= 0)
+                continue;
+
+            int box_out = -1;
+            int cls_out = -1;
+            int cls_count = 0;
+
+            if (c0 == 4 && c1 != 4) {
+                box_out = 0;
+                cls_out = 1;
+                cls_count = c1;
+            }
+            else if (c1 == 4 && c0 != 4) {
+                box_out = 1;
+                cls_out = 0;
+                cls_count = c0;
+            }
+            else {
+                continue;
+            }
+
+            if (cls_count <= 0)
+                continue;
+
+            if (config.class_count > 0 &&
+                cls_count != config.class_count)
+                continue;
+
+            best.box_output = box_out;
+            best.class_output = cls_out;
+            best.class_count = cls_count;
+
+            found = true;
+        }
+    }
+
+    if (!found) {
+        error = "outputs do not match YOLO26 one2one "
+                "(expect (1,nc,N) scores + (1,4,N) boxes)";
+        return false;
+    }
+
+    /*
+     * 截断输出已经没有 3 个尺度的特征图，grid/stride 不再有意义，
+     * 这里只保留输出索引映射。
+     */
+    YoloScaleInfo scale;
+    scale.grid_width = 0;
+    scale.grid_height = 0;
+    scale.stride = 0;
+    scale.box_output = best.box_output;
+    scale.class_output = best.class_output;
+
+    d.scales.clear();
+    d.scales.push_back(scale);
+
+    d.schema = YoloOutputSchema::OneToOneScoreBox;
+    d.output_type = YoloOutputType::WithHead;
+    d.class_count = best.class_count;
+    d.reg_max = 0;
+    d.candidate_count = config.max_candidates > 0
+        ? config.max_candidates
+        : 300;
+
+    /* YOLO26 是 one2one 头，模型内已完成一对一分配，不需要 NMS。 */
+    d.nms_required = false;
+
+    return true;
+}
+
+/*
+ * 按 RKNN 输出的真实 shape 猜测 YOLO 版本，用于 config.version = Unknown 时。
+ * 只做「明显是 YOLO26」的判定，其余一律交回原有 YOLOv11 分支。
+ */
+YoloVersion detectVersion(
+    const YoloModelConfig& config,
+    const RknnModelInfo& model)
+{
+    (void)config;
+
+    if (model.outputs.size() == 2) {
+        const auto& a = model.outputs[0];
+        const auto& b = model.outputs[1];
+
+        if (a.dims.size() != 3 || b.dims.size() != 3)
+            return YoloVersion::Unknown;
+
+        const int a1 = static_cast<int>(a.dims[1]);
+        const int a2 = static_cast<int>(a.dims[2]);
+        const int b1 = static_cast<int>(b.dims[1]);
+        const int b2 = static_cast<int>(b.dims[2]);
+
+        /* 一个分支 4 通道（框），另一个分支是类别分数；anchor 数要一致。 */
+        if ((a1 == 4 && a2 != 4) || (a2 == 4 && a1 != 4) ||
+            (b1 == 4 && b2 != 4) || (b2 == 4 && b1 != 4)) {
+            const int anchors_a = a2 == 4 ? a1 : a2;
+            const int anchors_b = b2 == 4 ? b1 : b2;
+
+            if (anchors_a == anchors_b)
+                return YoloVersion::YOLOv26;
+        }
+    }
+
+    return YoloVersion::Unknown;
+}
+
 } // namespace
 
 
@@ -357,8 +540,48 @@ bool YoloModelInspector::inspect(
         return false;
     }
 
-    if (model.outputs.size() == 1)
+    /*
+     * version == Unknown 时按输出结构自动判断：
+     *   1 个输出且最后一维是 6        -> YOLOv26 端到端
+     *   2 个输出，一个通道 4、另一个通道 nc
+     *     且两者 anchor 数相同       -> YOLOv26 one2one 截断模型
+     * 其余交给下面的 YOLOv11 分支。
+     */
+    if (config.version == YoloVersion::Unknown)
+        descriptor.version = detectVersion(config, model);
+
+    if (model.outputs.size() == 1) {
+        const auto& out = model.outputs[0];
+        const bool end2end_shape =
+            out.dims.size() == 3 &&
+            (out.dims[2] == 6 || out.dims[1] == 6);
+
+        if (end2end_shape &&
+            descriptor.version == YoloVersion::Unknown)
+            descriptor.version = YoloVersion::YOLOv26;
+
+        if (descriptor.version == YoloVersion::YOLOv26)
+            descriptor.task = YoloTask::HBB;
+
         return inspectDecoded(config, model, descriptor, error);
+    }
+
+    /*
+     * YOLO26 one2one：先按截断双分支（scores + boxes）去认。
+     * YOLO26 是 HBB 检测头，目前只支持 HBB。
+     */
+    if (descriptor.version == YoloVersion::YOLOv26) {
+        descriptor.task = YoloTask::HBB;
+
+        if (inspectYolo26OneToOne(
+                config, model, descriptor, error))
+            return true;
+
+        error = "unsupported YOLO26 output layout: "
+                "expect 2 outputs: (1,nc,N) class scores "
+                "and (1,4,N) boxes (truncated model)";
+        return false;
+    }
 
     if (config.version != YoloVersion::YOLOv11) {
         error = "NoHead inspector currently supports YOLOv11 only";
